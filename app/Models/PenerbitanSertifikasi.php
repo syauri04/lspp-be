@@ -74,7 +74,7 @@ class PenerbitanSertifikasi extends Model
 
     public function diselesaikanOleh(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'diselesaikan_oleh');
+        return $this->belongsTo(User::class, 'diselesaikan_oleh')->withTrashed();
     }
 
     public function kompeten(): bool

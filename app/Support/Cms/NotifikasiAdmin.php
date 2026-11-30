@@ -19,7 +19,8 @@ use Illuminate\Support\Carbon;
  */
 class NotifikasiAdmin
 {
-    public const PERAN = ['admin', 'super-admin'];
+    /** Penerima notifikasi operasional: super admin (peran admin hanya mengelola Content Website). */
+    public const PERAN = [User::SUPER_ADMIN];
 
     /** Kategori -> [ikon mdi, warna bootstrap]. */
     public const GAYA = [

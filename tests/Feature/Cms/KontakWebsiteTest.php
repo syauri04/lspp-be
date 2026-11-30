@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\User;
 use App\Support\KontakLembaga;
 
 it('API publik mengembalikan kontak bawaan tanpa token, dengan cache header & tanpa data internal', function () {
@@ -22,7 +21,7 @@ it('API publik mengembalikan kontak bawaan tanpa token, dengan cache header & ta
 });
 
 it('admin CMS mengubah kontak: nomor dinormalisasi, email huruf kecil, langsung tampil di API', function () {
-    $admin = User::factory()->create(['name' => 'Admin Konten']);
+    $admin = penggunaCms('admin', ['name' => 'Admin Konten']);
 
     $this->actingAs($admin)->get(route('kontak-website.edit'))->assertOk()->assertSee('+62 822-4962-8093');
 
@@ -47,7 +46,7 @@ it('admin CMS mengubah kontak: nomor dinormalisasi, email huruf kecil, langsung 
 });
 
 it('menolak input tidak valid dan tamu tidak bisa mengakses CMS', function () {
-    $admin = User::factory()->create();
+    $admin = penggunaCms('admin');
     $sah = ['nama' => 'Admin', 'whatsapp' => '081234567890', 'email' => 'a@b.co', 'alamat' => 'Jakarta', 'pesan_wa' => null];
 
     foreach ([
@@ -70,7 +69,7 @@ it('menolak input tidak valid dan tamu tidak bisa mengakses CMS', function () {
 });
 
 it('URL Google Maps opsional: hanya https dari domain Google Maps yang diterima', function () {
-    $admin = User::factory()->create();
+    $admin = penggunaCms('admin');
     $sah = ['nama' => 'Admin', 'whatsapp' => '081234567890', 'email' => 'a@b.co', 'alamat' => 'Jakarta', 'pesan_wa' => null];
 
     foreach ([
@@ -102,7 +101,7 @@ it('URL Google Maps opsional: hanya https dari domain Google Maps yang diterima'
 });
 
 it('media sosial footer opsional: hanya https dari domain platformnya, kosong = tidak tampil', function () {
-    $admin = User::factory()->create();
+    $admin = penggunaCms('admin');
     $sah = ['nama' => 'Admin', 'whatsapp' => '081234567890', 'email' => 'a@b.co', 'alamat' => 'Jakarta', 'pesan_wa' => null];
 
     $this->getJson('/api/kontak')->assertJsonPath('data.sosmed', ['instagram' => null, 'linkedin' => null, 'youtube' => null]);

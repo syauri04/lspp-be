@@ -1,6 +1,8 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 /*
@@ -63,4 +65,17 @@ function pngDataUrl(int $w = 300, int $h = 100, bool $kosong = false): string
     imagepng($img);
 
     return 'data:image/png;base64,'.base64_encode((string) ob_get_clean());
+}
+
+/**
+ * Pengguna CMS dengan peran tertentu ('super-admin' = semua menu, 'admin' = hanya Content Website).
+ * CMS menolak pengguna tanpa peran (middleware 'cms').
+ */
+function penggunaCms(string $peran = 'super-admin', array $atribut = []): User
+{
+    Role::firstOrCreate(['name' => $peran, 'guard_name' => 'web']);
+    $user = User::factory()->create($atribut);
+    $user->assignRole($peran);
+
+    return $user;
 }

@@ -7,7 +7,6 @@ use App\Models\JenisDokumenMuk;
 use App\Models\MapaTemplate;
 use App\Models\PenilaianMuk;
 use App\Models\SkemaSertifikasi;
-use App\Models\User;
 use App\Services\Muk\MapaTemplateService;
 use App\Services\Muk\MetodeAsesmenService;
 use Illuminate\Support\Facades\Notification;
@@ -147,7 +146,7 @@ describe('FR.IA.04B', function () {
 });
 
 it('CMS template KT: instruksi IA.04A, aspek IA.04B & penyusun', function () {
-    $admin = User::factory()->create();
+    $admin = penggunaCms('admin');
     $skema = MukFixture::skema();
 
     $this->actingAs($admin)->get(route('skema-sertifikasi.mapa.edit', [$skema, 'kt']))

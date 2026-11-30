@@ -37,7 +37,7 @@ function madToken($test, $penilaian): string
 it('hanya super admin yang dapat membuat tautan; kode sekali pakai & kedaluwarsa', function () {
     $p = MukFixture::penilaian();
 
-    $this->actingAs(User::factory()->create())->post("/muk/{$p->id}/buka")->assertForbidden();
+    $this->actingAs(penggunaCms('admin'))->post("/muk/{$p->id}/buka")->assertForbidden();
     app('auth')->forgetGuards();
 
     $kode = madKode($this, $p);

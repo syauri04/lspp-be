@@ -76,11 +76,12 @@ it('MUK selesai membuat antrean penerbitan (idempoten) dengan hasil dari MUK', f
     expect(PenerbitanSertifikasi::count())->toBe(1);
 });
 
-it('admin biasa hanya dapat melihat; mengubah ditolak (403)', function () {
+it('peran admin (hanya Content Website) tidak dapat membuka maupun mengubah penerbitan (403)', function () {
     $p = pnbAsesmenSelesai();
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(penggunaCms('admin'));
 
-    $this->get(pnbUrl($p))->assertOk()->assertSee('hanya dapat dilakukan oleh super admin');
+    $this->get(pnbUrl($p))->assertForbidden();
+    $this->get('/penerbitan-sertifikat')->assertForbidden();
     $this->post(pnbUrl($p, '/dokumen/sk_hasil_uji'), ['file' => pnbPdf()])->assertForbidden();
     $this->post(pnbUrl($p, '/sertifikat'), [...pnbDataSertifikat(), 'file' => pnbPdf()])->assertForbidden();
     $this->post(pnbUrl($p, '/selesaikan'))->assertForbidden();

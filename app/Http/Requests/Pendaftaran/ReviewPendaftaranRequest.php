@@ -2,13 +2,14 @@
 
 namespace App\Http\Requests\Pendaftaran;
 
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ReviewPendaftaranRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return (bool) $this->user()?->hasRole(['admin', 'super-admin']);
+        return (bool) $this->user()?->hasRole(User::SUPER_ADMIN);
     }
 
     public function rules(): array

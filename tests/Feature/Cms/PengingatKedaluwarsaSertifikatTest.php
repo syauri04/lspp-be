@@ -72,7 +72,8 @@ it('mengirim pengingat H-1 bulan ke asesi & admin, sekali saja, hanya untuk sert
         Notification::assertNotSentTo($s->penerbitan->pendaftaran->asesi, SertifikatAkanKedaluwarsaNotifikasi::class);
     }
     Notification::assertSentToTimes($this->superAdmin, SertifikatAkanKedaluwarsaNotifikasi::class, 2);
-    Notification::assertSentToTimes($this->admin, SertifikatAkanKedaluwarsaNotifikasi::class, 2);
+    // Peran admin hanya mengelola Content Website -> tidak menerima notifikasi operasional.
+    Notification::assertNotSentTo($this->admin, SertifikatAkanKedaluwarsaNotifikasi::class);
     Notification::assertNotSentTo($this->bukanAdmin, SertifikatAkanKedaluwarsaNotifikasi::class);
 
     // Dijalankan ulang (hari yang sama / besok): tidak dobel; yang "jauh" masuk jendela keesokan harinya.

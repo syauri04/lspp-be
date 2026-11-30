@@ -8,8 +8,8 @@
                     <span class="avatar-online bg-success"></span>
                 </div>
                 <div class="user-info">
-                    <h5 class="mt-3 font-size-16 text-white">LSPP 306</h5>
-                    <span class="font-size-13 text-white-50">Super Admin </span>
+                    <h5 class="mt-3 font-size-16 text-white">{{ auth()->user()?->name ?? 'LSPP 306' }}</h5>
+                    <span class="font-size-13 text-white-50">{{ \App\Models\User::PERAN_CMS[auth()->user()?->peranCms()] ?? '' }}</span>
                 </div>
             </div>
         </div>
@@ -26,6 +26,8 @@
                         <span>Dashboard</span>
                     </a>
                 </li>
+                {{-- Operasional sertifikasi & pengguna: khusus super admin (route juga dijaga role:super-admin). --}}
+                @role(\App\Models\User::SUPER_ADMIN)
                 <li class="menu-title">Management Sertifikasi</li>
                 <li>
                     <a href="{{ route('pendaftaran.index') }}" class="waves-effect">
@@ -112,6 +114,14 @@
                         <span>Daftar Asesor</span>
                     </a>
                 </li>
+
+                <li>
+                    <a href="{{ route('pengguna-cms.index') }}" class="waves-effect {{ request()->is('pengguna-cms*') ? 'mm-active' : '' }}">
+                        <i class="dripicons-user-group"></i>
+                        <span>Pengguna CMS</span>
+                    </a>
+                </li>
+                @endrole
 
                 <li class="menu-title">Content Website</li>
                 <li>

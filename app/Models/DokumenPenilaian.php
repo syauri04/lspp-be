@@ -67,7 +67,7 @@ class DokumenPenilaian extends Model
 
     public function direviewOlehUser(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'direview_oleh_user_id');
+        return $this->belongsTo(User::class, 'direview_oleh_user_id')->withTrashed();
     }
 
     public function ditinjauOlehAsesor(): BelongsTo

@@ -9,7 +9,6 @@ use App\Models\MapaTemplate;
 use App\Models\PenilaianMuk;
 use App\Models\SkemaSertifikasi;
 use App\Models\UnitKompetensi;
-use App\Models\User;
 use App\Services\Muk\MapaTemplateService;
 use App\Services\Muk\MetodeAsesmenService;
 use Illuminate\Support\Facades\Notification;
@@ -216,7 +215,7 @@ describe('FR.IA.10', function () {
 });
 
 it('CMS template VP: pertanyaan IA.09 & penyusun IA.09', function () {
-    $admin = User::factory()->create();
+    $admin = penggunaCms('admin');
     $skema = MukFixture::skema();
 
     $this->actingAs($admin)->get(route('skema-sertifikasi.mapa.edit', [$skema, 'vp']))

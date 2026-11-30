@@ -39,7 +39,7 @@ class JadwalAsesmen extends Model
 
     public function dijadwalkanOleh()
     {
-        return $this->belongsTo(User::class, 'dijadwalkan_by');
+        return $this->belongsTo(User::class, 'dijadwalkan_by')->withTrashed();
     }
 
     public function penilaianMuk()

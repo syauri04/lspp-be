@@ -12,7 +12,7 @@ use Tests\Support\MukFixture;
 beforeEach(function () {
     Cache::flush();
     $this->admin = User::factory()->create();
-    $this->admin->assignRole(Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']));
+    $this->admin->assignRole(Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']));
 });
 
 describe('hapus asesi di CMS', function () {

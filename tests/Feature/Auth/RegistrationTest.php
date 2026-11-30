@@ -1,19 +1,18 @@
 <?php
 
-test('registration screen can be rendered', function () {
-    $response = $this->get('/register');
+use App\Models\User;
 
-    $response->assertStatus(200);
-});
+// Pendaftaran mandiri CMS ditutup: akun hanya dibuat super admin (CMS > Pengguna CMS).
+test('halaman & proses pendaftaran mandiri CMS tidak tersedia', function () {
+    $this->get('/register')->assertNotFound();
 
-test('new users can register', function () {
-    $response = $this->post('/register', [
-        'name' => 'Test User',
-        'email' => 'test@example.com',
-        'password' => 'password',
-        'password_confirmation' => 'password',
-    ]);
+    $this->post('/register', [
+        'name' => 'Penyusup',
+        'email' => 'penyusup@example.com',
+        'password' => 'Password#123',
+        'password_confirmation' => 'Password#123',
+    ])->assertStatus(404);
 
-    $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $this->assertGuest();
+    expect(User::where('email', 'penyusup@example.com')->exists())->toBeFalse();
 });

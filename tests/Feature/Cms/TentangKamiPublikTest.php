@@ -5,7 +5,6 @@ use App\Models\Asesor;
 use App\Models\PenerbitanSertifikasi;
 use App\Models\PenilaianMuk;
 use App\Models\Sertifikat;
-use App\Models\User;
 use App\Services\Muk\SinkronStatusAsesmen;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -72,7 +71,7 @@ describe('direktori pemegang sertifikat', function () {
 
 describe('struktur organisasi (CMS Tentang Kami)', function () {
     beforeEach(function () {
-        $this->admin = User::factory()->create();
+        $this->admin = penggunaCms('admin');
         $this->isian = ['title_id' => 'Tentang', 'title_en' => 'About'];
     });
 

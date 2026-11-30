@@ -62,7 +62,7 @@ class BuktiPembayaran extends Model
 
     public function verifikator(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'diverifikasi_oleh');
+        return $this->belongsTo(User::class, 'diverifikasi_oleh')->withTrashed();
     }
 
     public static function disk(): string

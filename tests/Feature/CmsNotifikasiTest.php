@@ -15,7 +15,7 @@ use Tests\Support\MukFixture;
 
 beforeEach(function () {
     $this->admin = User::factory()->create();
-    $this->admin->assignRole(Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']));
+    $this->admin->assignRole(Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']));
 });
 
 function pendaftaranCms(string $status): PendaftaranSertifikasi

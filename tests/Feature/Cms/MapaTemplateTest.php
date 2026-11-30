@@ -3,14 +3,13 @@
 use App\Models\MapaTemplate;
 use App\Models\MapaTemplatePenandatangan;
 use App\Models\MapaTemplateRencana;
-use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\MukFixture;
 
 beforeEach(function () {
     Storage::fake('local');
-    $this->admin = User::factory()->create();
+    $this->admin = penggunaCms('admin');
 });
 
 function gambarTtd(string $nama = 'ttd.png'): UploadedFile

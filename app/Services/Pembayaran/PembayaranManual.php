@@ -10,6 +10,7 @@ use App\Models\RekeningPembayaran;
 use App\Models\User;
 use App\Notifications\BuktiPembayaranDitolakNotifikasi;
 use App\Notifications\BuktiPembayaranMasukNotifikasi;
+use App\Support\Cms\NotifikasiAdmin;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -161,7 +162,7 @@ class PembayaranManual
     {
         try {
             // whereHas (bukan User::role()) agar tidak error bila salah satu role belum dibuat.
-            User::whereHas('roles', fn ($q) => $q->whereIn('name', ['admin', 'super-admin']))->get()
+            User::whereHas('roles', fn ($q) => $q->whereIn('name', NotifikasiAdmin::PERAN))->get()
                 ->each(fn (User $admin) => $admin->notify(new BuktiPembayaranMasukNotifikasi($bukti)));
         } catch (\Throwable $e) {
             Log::error('Gagal menyusun notifikasi bukti pembayaran masuk', ['bukti_id' => $bukti->id, 'error' => $e->getMessage()]);

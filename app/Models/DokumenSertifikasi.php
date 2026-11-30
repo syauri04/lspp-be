@@ -26,7 +26,7 @@ class DokumenSertifikasi extends Model
 
     public function pengunggah(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'diunggah_oleh');
+        return $this->belongsTo(User::class, 'diunggah_oleh')->withTrashed();
     }
 
     public function label(): string

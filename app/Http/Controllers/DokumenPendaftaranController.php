@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Asesi;
 use App\Models\DokumenPendaftaran;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -21,7 +22,7 @@ class DokumenPendaftaranController extends Controller
         $user = $request->user();
 
         $pemilikYangSah = $user instanceof Asesi && $user->id === $pendaftaran->asesi_id;
-        $adminYangReview = $user instanceof \App\Models\User && $user->hasRole(['admin', 'super-admin']);
+        $adminYangReview = $user instanceof User && $user->hasRole(User::SUPER_ADMIN);
 
         abort_unless($pemilikYangSah || $adminYangReview, 403, 'Anda tidak memiliki akses ke dokumen ini.');
 

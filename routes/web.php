@@ -22,6 +22,7 @@ use App\Http\Controllers\CMS\NotifikasiController;
 use App\Http\Controllers\CMS\PendaftaranSertifikasiController;
 use App\Http\Controllers\CMS\PenerbitanSertifikatController;
 use App\Http\Controllers\CMS\PengaturanPembayaranController;
+use App\Http\Controllers\CMS\PenggunaCmsController;
 use App\Http\Controllers\CMS\PenjadwalanAsesmenController;
 use App\Http\Controllers\CMS\ReviewApl01Controller;
 use App\Http\Controllers\CMS\SkemaSertifikasiController;
@@ -36,44 +37,120 @@ Route::get('/', function () {
     return redirect()->route('dashboard');
 });
 
-Route::middleware(['auth'])->group(function () {
+/*
+| CMS. Lapis akses:
+| - 'cms'              : hanya pengguna ber-peran admin / super-admin (lainnya dikeluarkan dari sesi);
+| - 'role:super-admin' : operasional sertifikasi & manajemen pengguna;
+| - sisanya (dashboard, notifikasi, Content Website): admin & super-admin.
+*/
+Route::middleware(['auth', 'cms'])->group(function () {
 
-    // Penjadwalan Asesmen
-    Route::prefix('penjadwalan-asesmen')->name('penjadwalan-asesmen.')->group(function () {
-        Route::get('/', [PenjadwalanAsesmenController::class, 'index'])->name('index');
-        Route::get('/{kodePendaftaran}/create', [PenjadwalanAsesmenController::class, 'create'])->name('create');
-        Route::post('/{kodePendaftaran}', [PenjadwalanAsesmenController::class, 'store'])->name('store');
-    });
+    // ===================== Khusus super admin: operasional sertifikasi =====================
+    Route::middleware('role:super-admin')->group(function () {
 
-    // Review FR.APL.01 (admin LSP)
-    Route::prefix('review-apl01')->name('review-apl01.')->group(function () {
-        Route::get('/', [ReviewApl01Controller::class, 'index'])->name('index');
-        Route::get('/{dokumen}', [ReviewApl01Controller::class, 'show'])->whereNumber('dokumen')->name('show');
-        Route::post('/{dokumen}', [ReviewApl01Controller::class, 'update'])->whereNumber('dokumen')->name('update');
-        Route::get('/{dokumen}/bukti/{bukti}', [ReviewApl01Controller::class, 'bukti'])->whereNumber(['dokumen', 'bukti'])->name('bukti');
-        Route::get('/{dokumen}/relevan/{relevan}', [ReviewApl01Controller::class, 'relevan'])->whereNumber(['dokumen', 'relevan'])->name('relevan');
-        Route::get('/{dokumen}/tanda-tangan/{pihak}', [ReviewApl01Controller::class, 'tandaTangan'])->whereNumber('dokumen')->name('tanda-tangan');
-    });
+        // Penjadwalan Asesmen
+        Route::prefix('penjadwalan-asesmen')->name('penjadwalan-asesmen.')->group(function () {
+            Route::get('/', [PenjadwalanAsesmenController::class, 'index'])->name('index');
+            Route::get('/{kodePendaftaran}/create', [PenjadwalanAsesmenController::class, 'create'])->name('create');
+            Route::post('/{kodePendaftaran}', [PenjadwalanAsesmenController::class, 'store'])->name('store');
+        });
 
-    // Verifikasi bukti transfer manual
-    Route::prefix('verifikasi-pembayaran')->name('verifikasi-pembayaran.')->group(function () {
-        Route::get('/', [VerifikasiPembayaranController::class, 'index'])->name('index');
-        Route::get('/{bukti}', [VerifikasiPembayaranController::class, 'show'])->whereNumber('bukti')->name('show');
-        Route::post('/{bukti}/setujui', [VerifikasiPembayaranController::class, 'setujui'])->whereNumber('bukti')->name('setujui');
-        Route::post('/{bukti}/tolak', [VerifikasiPembayaranController::class, 'tolak'])->whereNumber('bukti')->name('tolak');
-        Route::get('/{bukti}/berkas', [VerifikasiPembayaranController::class, 'berkas'])->whereNumber('bukti')->name('berkas');
-    });
+        // Review FR.APL.01 (admin LSP)
+        Route::prefix('review-apl01')->name('review-apl01.')->group(function () {
+            Route::get('/', [ReviewApl01Controller::class, 'index'])->name('index');
+            Route::get('/{dokumen}', [ReviewApl01Controller::class, 'show'])->whereNumber('dokumen')->name('show');
+            Route::post('/{dokumen}', [ReviewApl01Controller::class, 'update'])->whereNumber('dokumen')->name('update');
+            Route::get('/{dokumen}/bukti/{bukti}', [ReviewApl01Controller::class, 'bukti'])->whereNumber(['dokumen', 'bukti'])->name('bukti');
+            Route::get('/{dokumen}/relevan/{relevan}', [ReviewApl01Controller::class, 'relevan'])->whereNumber(['dokumen', 'relevan'])->name('relevan');
+            Route::get('/{dokumen}/tanda-tangan/{pihak}', [ReviewApl01Controller::class, 'tandaTangan'])->whereNumber('dokumen')->name('tanda-tangan');
+        });
 
-    // Pengaturan pembayaran: metode (DOKU / transfer manual) & rekening LSP
-    Route::prefix('pengaturan-pembayaran')->name('pengaturan-pembayaran.')->group(function () {
-        Route::get('/', [PengaturanPembayaranController::class, 'index'])->name('index');
-        Route::put('/metode', [PengaturanPembayaranController::class, 'simpanMetode'])->name('metode');
-        Route::get('/rekening/create', [PengaturanPembayaranController::class, 'create'])->name('rekening.create');
-        Route::post('/rekening', [PengaturanPembayaranController::class, 'store'])->name('rekening.store');
-        Route::get('/rekening/{rekening}/edit', [PengaturanPembayaranController::class, 'edit'])->whereNumber('rekening')->name('rekening.edit');
-        Route::put('/rekening/{rekening}', [PengaturanPembayaranController::class, 'update'])->whereNumber('rekening')->name('rekening.update');
-        Route::delete('/rekening/{rekening}', [PengaturanPembayaranController::class, 'destroy'])->whereNumber('rekening')->name('rekening.destroy');
+        // Verifikasi bukti transfer manual
+        Route::prefix('verifikasi-pembayaran')->name('verifikasi-pembayaran.')->group(function () {
+            Route::get('/', [VerifikasiPembayaranController::class, 'index'])->name('index');
+            Route::get('/{bukti}', [VerifikasiPembayaranController::class, 'show'])->whereNumber('bukti')->name('show');
+            Route::post('/{bukti}/setujui', [VerifikasiPembayaranController::class, 'setujui'])->whereNumber('bukti')->name('setujui');
+            Route::post('/{bukti}/tolak', [VerifikasiPembayaranController::class, 'tolak'])->whereNumber('bukti')->name('tolak');
+            Route::get('/{bukti}/berkas', [VerifikasiPembayaranController::class, 'berkas'])->whereNumber('bukti')->name('berkas');
+        });
+
+        // Pengaturan pembayaran: metode (DOKU / transfer manual) & rekening LSP
+        Route::prefix('pengaturan-pembayaran')->name('pengaturan-pembayaran.')->group(function () {
+            Route::get('/', [PengaturanPembayaranController::class, 'index'])->name('index');
+            Route::put('/metode', [PengaturanPembayaranController::class, 'simpanMetode'])->name('metode');
+            Route::get('/rekening/create', [PengaturanPembayaranController::class, 'create'])->name('rekening.create');
+            Route::post('/rekening', [PengaturanPembayaranController::class, 'store'])->name('rekening.store');
+            Route::get('/rekening/{rekening}/edit', [PengaturanPembayaranController::class, 'edit'])->whereNumber('rekening')->name('rekening.edit');
+            Route::put('/rekening/{rekening}', [PengaturanPembayaranController::class, 'update'])->whereNumber('rekening')->name('rekening.update');
+            Route::delete('/rekening/{rekening}', [PengaturanPembayaranController::class, 'destroy'])->whereNumber('rekening')->name('rekening.destroy');
+        });
+
+        // Voucher potongan biaya sertifikasi (dipakai asesi di checkout)
+        Route::resource('vouchers', VoucherController::class);
+
+        // Super admin membuka penilaian di MUK (baca & cetak dokumen).
+        Route::post('muk/{penilaian}/buka', BukaMukController::class)->whereNumber('penilaian')
+            ->middleware('throttle:20,1,cms-buka-muk')->name('muk.buka');
+
+        // Penerbitan sertifikat (SK & e-sertifikat) setelah asesmen MUK selesai.
+        // Lihat: semua user CMS. Ubah: super admin (Gate kelola-sertifikasi, dicek di controller).
+        Route::prefix('penerbitan-sertifikat')->name('penerbitan-sertifikat.')->whereNumber('penerbitan')->group(function () {
+            Route::get('/', [PenerbitanSertifikatController::class, 'index'])->name('index');
+            Route::get('/{penerbitan}', [PenerbitanSertifikatController::class, 'show'])->name('show');
+            Route::post('/{penerbitan}/dokumen/{jenis}', [PenerbitanSertifikatController::class, 'unggahDokumen'])
+                ->where('jenis', '[a-z_]+')->middleware('throttle:30,1,cms-sertifikasi-unggah')->name('dokumen.unggah');
+            Route::get('/{penerbitan}/dokumen/{jenis}', [PenerbitanSertifikatController::class, 'berkasDokumen'])
+                ->where('jenis', '[a-z_]+')->name('dokumen.berkas');
+            Route::post('/{penerbitan}/sertifikat', [PenerbitanSertifikatController::class, 'simpanSertifikat'])
+                ->middleware('throttle:30,1,cms-sertifikasi-unggah')->name('sertifikat.simpan');
+            Route::get('/{penerbitan}/sertifikat', [PenerbitanSertifikatController::class, 'berkasSertifikat'])->name('sertifikat.berkas');
+            Route::post('/{penerbitan}/sertifikat/status', [PenerbitanSertifikatController::class, 'ubahStatusSertifikat'])->name('sertifikat.status');
+            Route::post('/{penerbitan}/selesaikan', [PenerbitanSertifikatController::class, 'selesaikan'])->name('selesaikan');
+        });
+
+        // Asesmen
+        Route::prefix('asesmen')->name('asesmen.')->group(function () {
+            Route::get('/', [AsesmenController::class, 'index'])->name('index');
+            Route::get('/{jadwalAsesmen}', [AsesmenController::class, 'show'])->name('show');
+        });
+
+        // Pendaftaran Sertifikasi
+        Route::prefix('pendaftaran')
+            ->name('pendaftaran.')
+            ->group(function () {
+                Route::get('/', [PendaftaranSertifikasiController::class, 'index'])
+                    ->name('index');
+
+                Route::get('/{pendaftaran:kode_pendaftaran}', [PendaftaranSertifikasiController::class, 'show'])
+                    ->name('show');
+
+                Route::post('/{pendaftaran:kode_pendaftaran}/approve', [PendaftaranSertifikasiController::class, 'approve'])
+                    ->name('approve');
+
+                Route::post('/{pendaftaran:kode_pendaftaran}/reject', [PendaftaranSertifikasiController::class, 'reject'])
+                    ->name('reject');
+
+                Route::post('/{pendaftaran:kode_pendaftaran}/reset-sesi-pembayaran', [PendaftaranSertifikasiController::class, 'resetSesiPembayaran'])
+                    ->name('reset-sesi-pembayaran');
+            });
+
+        // view Dokumen
+        Route::get('/dokumen/{dokumen}/preview', [DokumenPendaftaranController::class, 'preview'])
+            ->middleware('signed')
+            ->name('dokumen.preview');
+
+        // Asesi
+        Route::patch('asesis/{asesi}/nonaktifkan', [AsesiController::class, 'nonaktifkan'])->name('asesis.nonaktifkan');
+        Route::patch('asesis/{asesi}/aktifkan', [AsesiController::class, 'aktifkan'])->name('asesis.aktifkan');
+        Route::resource('asesis', AsesiController::class);
+        // Asesor
+        Route::resource('asesors', AsesorController::class);
+
+        // Manajemen pengguna CMS (super admin & admin)
+        Route::resource('pengguna-cms', PenggunaCmsController::class)->except('show')
+            ->parameters(['pengguna-cms' => 'pengguna']);
     });
+    // =================== Akhir khusus super admin ===================
 
     // Notifikasi lonceng CMS (milik admin yang login)
     Route::prefix('notifikasi-admin')->name('notifikasi-admin.')->group(function () {
@@ -81,60 +158,6 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/baca-semua', [NotifikasiController::class, 'bacaSemua'])->name('baca-semua');
         Route::get('/{id}', [NotifikasiController::class, 'buka'])->whereUuid('id')->name('buka');
     });
-
-    // Voucher potongan biaya sertifikasi (dipakai asesi di checkout)
-    Route::resource('vouchers', VoucherController::class);
-
-    // Super admin membuka penilaian di MUK (baca & cetak dokumen).
-    Route::post('muk/{penilaian}/buka', BukaMukController::class)->whereNumber('penilaian')
-        ->middleware('throttle:20,1,cms-buka-muk')->name('muk.buka');
-
-    // Penerbitan sertifikat (SK & e-sertifikat) setelah asesmen MUK selesai.
-    // Lihat: semua user CMS. Ubah: super admin (Gate kelola-sertifikasi, dicek di controller).
-    Route::prefix('penerbitan-sertifikat')->name('penerbitan-sertifikat.')->whereNumber('penerbitan')->group(function () {
-        Route::get('/', [PenerbitanSertifikatController::class, 'index'])->name('index');
-        Route::get('/{penerbitan}', [PenerbitanSertifikatController::class, 'show'])->name('show');
-        Route::post('/{penerbitan}/dokumen/{jenis}', [PenerbitanSertifikatController::class, 'unggahDokumen'])
-            ->where('jenis', '[a-z_]+')->middleware('throttle:30,1,cms-sertifikasi-unggah')->name('dokumen.unggah');
-        Route::get('/{penerbitan}/dokumen/{jenis}', [PenerbitanSertifikatController::class, 'berkasDokumen'])
-            ->where('jenis', '[a-z_]+')->name('dokumen.berkas');
-        Route::post('/{penerbitan}/sertifikat', [PenerbitanSertifikatController::class, 'simpanSertifikat'])
-            ->middleware('throttle:30,1,cms-sertifikasi-unggah')->name('sertifikat.simpan');
-        Route::get('/{penerbitan}/sertifikat', [PenerbitanSertifikatController::class, 'berkasSertifikat'])->name('sertifikat.berkas');
-        Route::post('/{penerbitan}/sertifikat/status', [PenerbitanSertifikatController::class, 'ubahStatusSertifikat'])->name('sertifikat.status');
-        Route::post('/{penerbitan}/selesaikan', [PenerbitanSertifikatController::class, 'selesaikan'])->name('selesaikan');
-    });
-
-    // Asesmen
-    Route::prefix('asesmen')->name('asesmen.')->group(function () {
-        Route::get('/', [AsesmenController::class, 'index'])->name('index');
-        Route::get('/{jadwalAsesmen}', [AsesmenController::class, 'show'])->name('show');
-    });
-
-    // Pendaftaran Sertifikasi
-    Route::prefix('pendaftaran')
-        ->name('pendaftaran.')
-        ->group(function () {
-            Route::get('/', [PendaftaranSertifikasiController::class, 'index'])
-                ->name('index');
-
-            Route::get('/{pendaftaran:kode_pendaftaran}', [PendaftaranSertifikasiController::class, 'show'])
-                ->name('show');
-
-            Route::post('/{pendaftaran:kode_pendaftaran}/approve', [PendaftaranSertifikasiController::class, 'approve'])
-                ->name('approve');
-
-            Route::post('/{pendaftaran:kode_pendaftaran}/reject', [PendaftaranSertifikasiController::class, 'reject'])
-                ->name('reject');
-
-            Route::post('/{pendaftaran:kode_pendaftaran}/reset-sesi-pembayaran', [PendaftaranSertifikasiController::class, 'resetSesiPembayaran'])
-                ->name('reset-sesi-pembayaran');
-        });
-
-    // view Dokumen
-    Route::get('/dokumen/{dokumen}/preview', [DokumenPendaftaranController::class, 'preview'])
-        ->middleware('signed')
-        ->name('dokumen.preview');
 
     Route::post('/tinymce/upload', [TinyMceController::class, 'upload'])
         ->name('tinymce.upload');
@@ -235,13 +258,6 @@ Route::middleware(['auth'])->group(function () {
         'mitras',
         MitraController::class
     );
-
-    // Asesi
-    Route::patch('asesis/{asesi}/nonaktifkan', [AsesiController::class, 'nonaktifkan'])->name('asesis.nonaktifkan');
-    Route::patch('asesis/{asesi}/aktifkan', [AsesiController::class, 'aktifkan'])->name('asesis.aktifkan');
-    Route::resource('asesis', AsesiController::class);
-    // Asesor
-    Route::resource('asesors', AsesorController::class);
 });
 
 require __DIR__.'/auth.php';

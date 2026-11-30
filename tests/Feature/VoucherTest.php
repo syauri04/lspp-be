@@ -231,7 +231,7 @@ it('webhook DOKU dengan nominal kurang dari tagihan tidak dinyatakan lunas', fun
 describe('CMS voucher', function () {
     beforeEach(function () {
         $this->admin = User::factory()->create();
-        $this->admin->assignRole(Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']));
+        $this->admin->assignRole(Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']));
     });
 
     it('membuat voucher (kode dinormalisasi, waktu WIB -> UTC) dan menampilkan riwayat', function () {
@@ -275,7 +275,7 @@ describe('CMS voucher', function () {
 describe('reset sesi pembayaran DOKU (CMS)', function () {
     beforeEach(function () {
         $this->admin = User::factory()->create();
-        $this->admin->assignRole(Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']));
+        $this->admin->assignRole(Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']));
     });
 
     it('admin reset: kode transaksi baru, voucher bisa dipasang, link lama tetap tercatat', function () {

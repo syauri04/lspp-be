@@ -61,6 +61,10 @@ class AppServiceProvider extends ServiceProvider
                     : collect(),
             ]);
         });
-        View::composer('layouts.partials.sidebar', fn ($view) => $view->with('hitungMenu', HitungMenu::semua()));
+        // Badge jumlah pekerjaan hanya untuk menu operasional (super admin).
+        View::composer('layouts.partials.sidebar', fn ($view) => $view->with(
+            'hitungMenu',
+            auth()->user() instanceof User && auth()->user()->superAdmin() ? HitungMenu::semua() : [],
+        ));
     }
 }

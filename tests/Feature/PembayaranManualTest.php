@@ -25,7 +25,7 @@ beforeEach(function () {
     Cache::flush();
     $this->rekening = RekeningPembayaran::create(['nama_bank' => 'Bank Mandiri', 'nomor_rekening' => '123-000-4567', 'atas_nama' => 'LSP Pariwisata 306']);
     $this->admin = User::factory()->create();
-    $this->admin->assignRole(Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']));
+    $this->admin->assignRole(Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']));
 });
 
 /** Pendaftaran menunggu pembayaran + tagihan pending (dibuat kemarin). */

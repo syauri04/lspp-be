@@ -8,7 +8,6 @@ use App\Models\JenisDokumenMuk;
 use App\Models\KriteriaUnjukKerja;
 use App\Models\MapaTemplate;
 use App\Models\SkemaSertifikasi;
-use App\Models\User;
 use App\Services\Muk\MapaTemplateService;
 use App\Services\Muk\MetodeAsesmenService;
 use Illuminate\Http\UploadedFile;
@@ -163,7 +162,7 @@ it('IA.08 materi/substansi wawancara: awal dari template VP, asesor tambah/hapus
 });
 
 it('CMS template VP: daftar bukti portofolio IA.08', function () {
-    $admin = User::factory()->create();
+    $admin = penggunaCms('admin');
     $skema = MukFixture::skema();
 
     $kuk = KriteriaUnjukKerja::whereHas('elemenKompetensi.unitKompetensi', fn ($q) => $q->where('skema_sertifikasi_id', $skema->id))

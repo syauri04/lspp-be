@@ -9,6 +9,7 @@ use App\Notifications\Muk\DokumenDikoreksiNotifikasi;
 use App\Notifications\Muk\DokumenDitinjauNotifikasi;
 use App\Notifications\Muk\DokumenPersetujuanNotifikasi;
 use App\Notifications\Muk\DokumenSiapDitinjauNotifikasi;
+use App\Support\Cms\NotifikasiAdmin;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -103,7 +104,7 @@ class NotifikasiMuk
         $url = route('review-apl01.show', $dokumen);
 
         // whereHas (bukan User::role()) agar tidak error bila salah satu role belum dibuat.
-        User::whereHas('roles', fn ($q) => $q->whereIn('name', ['admin', 'super-admin']))->get()->each(
+        User::whereHas('roles', fn ($q) => $q->whereIn('name', NotifikasiAdmin::PERAN))->get()->each(
             fn (User $admin) => $admin->notify(new DokumenSiapDitinjauNotifikasi($dokumen, $url, denganDatabase: true))
         );
     }

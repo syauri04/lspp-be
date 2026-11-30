@@ -3,7 +3,6 @@
 use App\Models\Apl02Jawaban;
 use App\Models\ElemenKompetensi;
 use App\Models\JenisDokumenMuk;
-use App\Models\User;
 use Tests\Support\MukFixture;
 
 /**
@@ -25,7 +24,7 @@ function urlElemen($skema, $unit): string
 }
 
 beforeEach(function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(penggunaCms('admin'));
 });
 
 it('mengubah elemen mempertahankan ID dan jawaban APL.02', function () {

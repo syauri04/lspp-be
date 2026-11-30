@@ -7,7 +7,6 @@ use App\Models\JenisDokumenMuk;
 use App\Models\MapaTemplate;
 use App\Models\PenilaianMuk;
 use App\Models\SkemaSertifikasi;
-use App\Models\User;
 use App\Notifications\Muk\DokumenPersetujuanNotifikasi;
 use App\Services\Muk\MapaTemplateService;
 use App\Services\Muk\MetodeAsesmenService;
@@ -163,7 +162,6 @@ describe('FR.IA.06C', function () {
             ->and($res->json('data.isian.aspek_pengetahuan'))->toBeNull()
             ->and($res->json('data.isian.unit_belum_tercapai'))->toBeNull();
 
-
         $this->withToken($token)->patchJson($url, ['isian' => ['pencapaian' => ['ya'], 'aspek_pengetahuan' => null]])->assertOk();
 
         $this->withToken($token)->postJson("{$url}/tanda-tangan", ['tanda_tangan' => pngDataUrl()])->assertOk();
@@ -187,7 +185,7 @@ describe('FR.IA.06C', function () {
 });
 
 it('CMS: template Umum menyimpan soal, kunci, waktu & penyusun IA.06B; tidak menampilkan §2', function () {
-    $admin = User::factory()->create();
+    $admin = penggunaCms('admin');
     $skema = MukFixture::skema();
 
     $this->actingAs($admin)->get(route('skema-sertifikasi.mapa.edit', [$skema, 'umum']))

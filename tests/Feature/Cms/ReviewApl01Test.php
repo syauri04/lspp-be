@@ -21,7 +21,7 @@ function resetAuth(): void
 
 beforeEach(function () {
     Storage::fake('local');
-    $this->admin = User::factory()->create();
+    $this->admin = penggunaCms('super-admin');
 });
 
 /** Asesi mengisi lengkap, unggah bukti, tanda tangan, dan mengirim APL.01 lewat API MUK. */

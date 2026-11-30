@@ -2,11 +2,10 @@
 
 use App\Models\DokumenPenilaian;
 use App\Models\PenilaianMuk;
-use App\Models\User;
 use Tests\Support\MukFixture;
 
 it('daftar asesmen menampilkan metode & hasil MUK, dapat difilter; detail menampilkan progres dokumen', function () {
-    $admin = User::factory()->create();
+    $admin = penggunaCms('super-admin');
     $selesai = MukFixture::penilaian();
     $selesai->update(['metode_asesmen' => 'tpd', 'status' => PenilaianMuk::STATUS_SELESAI_KOMPETEN, 'selesai_at' => now()]);
     $selesai->jadwalAsesmen->update(['status' => 'selesai']);
