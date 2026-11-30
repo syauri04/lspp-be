@@ -34,6 +34,11 @@ class AboutDetailResource extends JsonResource
             'background_image' => $this->background_image
                 ? asset($this->background_image)
                 : null,
+
+            // Bagan struktur organisasi (null = website memakai gambar bawaan).
+            'struktur_organisasi' => $this->struktur_organisasi
+                ? asset($this->struktur_organisasi)
+                : null,
         ];
     }
 }

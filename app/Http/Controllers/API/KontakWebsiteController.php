@@ -23,6 +23,14 @@ class KontakWebsiteController extends Controller
                 'nama' => $k['nama'],
                 'email' => $k['email'],
                 'alamat' => $k['alamat'],
+                // Disaring ulang saat dibaca: data lama/rusak tidak pernah dikirim sebagai tautan.
+                'google_maps_url' => $k['google_maps_url'] && KontakLembaga::mapsSah($k['google_maps_url']) ? $k['google_maps_url'] : null,
+                // Media sosial footer: hanya tautan sah; null = tidak ditampilkan.
+                'sosmed' => [
+                    'instagram' => KontakLembaga::sosmed($k)['instagram_url'],
+                    'linkedin' => KontakLembaga::sosmed($k)['linkedin_url'],
+                    'youtube' => KontakLembaga::sosmed($k)['youtube_url'],
+                ],
                 'whatsapp' => [
                     'nomor' => $k['whatsapp'],
                     'tampil' => KontakLembaga::formatWhatsapp($k['whatsapp']),

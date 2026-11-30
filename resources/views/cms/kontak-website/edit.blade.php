@@ -70,6 +70,23 @@
                                         <small class="text-muted">Tampil di footer.</small>
                                     </div>
 
+                                    <div class="mb-3">
+                                        <label for="google_maps_url" class="form-label">URL Google Maps</label>
+                                        <input type="url" name="google_maps_url" id="google_maps_url" class="form-control @error('google_maps_url') is-invalid @enderror" maxlength="500"
+                                            placeholder="mis. https://maps.app.goo.gl/xxxx" value="{{ old('google_maps_url', $kontak['google_maps_url']) }}">
+                                        <small class="text-muted">Opsional. Alamat di footer dapat diklik dan membuka Google Maps di tab baru. Salin dari Google Maps: Bagikan &gt; Salin link.</small>
+                                    </div>
+
+                                    <h6 class="mt-4 mb-1">Media Sosial (footer)</h6>
+                                    <p class="text-muted small mb-3">Opsional. Platform yang dikosongkan tidak ditampilkan di footer.</p>
+                                    @foreach (\App\Support\KontakLembaga::SOSMED as $field => [$label, $hosts])
+                                        <div class="mb-3">
+                                            <label for="{{ $field }}" class="form-label">{{ $label }}</label>
+                                            <input type="url" name="{{ $field }}" id="{{ $field }}" class="form-control @error($field) is-invalid @enderror" maxlength="500"
+                                                placeholder="mis. https://{{ $hosts[1] }}/namaakun" value="{{ old($field, $kontak[$field]) }}">
+                                        </div>
+                                    @endforeach
+
                                     <div class="mb-4">
                                         <label for="pesan_wa" class="form-label">Pesan Awal WhatsApp</label>
                                         <textarea name="pesan_wa" id="pesan_wa" rows="2" class="form-control @error('pesan_wa') is-invalid @enderror" maxlength="300"
@@ -104,7 +121,13 @@
                                     </div>
                                 </div>
                                 <h6 class="text-muted text-uppercase small">Footer "Kontak Kami"</h6>
-                                <p class="mb-1"><i class="mdi mdi-map-marker-outline me-1"></i>{{ $kontak['alamat'] }}</p>
+                                <p class="mb-1"><i class="mdi mdi-map-marker-outline me-1"></i>
+                                    @if ($kontak['google_maps_url'])
+                                        <a href="{{ $kontak['google_maps_url'] }}" target="_blank" rel="noopener noreferrer">{{ $kontak['alamat'] }}</a>
+                                    @else
+                                        {{ $kontak['alamat'] }}
+                                    @endif
+                                </p>
                                 <p class="mb-3"><i class="mdi mdi-email-outline me-1"></i>{{ $kontak['email'] }}</p>
                                 <a href="{{ \App\Support\KontakLembaga::urlWhatsapp($kontak) }}" target="_blank" rel="noopener noreferrer"
                                     class="btn btn-sm btn-outline-success">

@@ -15,6 +15,7 @@ class AboutPage extends Model
         'background_image',
         'image_vision',
         'image_mission',
+        'struktur_organisasi',
     ];
 
     protected $casts = [

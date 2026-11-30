@@ -5,6 +5,9 @@ namespace App\Http\Controllers\CMS;
 use App\Http\Controllers\Controller;
 use App\Models\AboutPage;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 class AboutPageController extends Controller
 {
@@ -79,12 +82,15 @@ class AboutPageController extends Controller
             'image_mission' => 'nullable|image',
 
             'background_image' => 'nullable|image',
+
+            // Bagan struktur organisasi: hanya gambar raster (tanpa SVG -> cegah XSS), maks 5 MB.
+            'struktur_organisasi' => 'nullable|file|image|mimes:jpg,jpeg,png,webp|max:5120',
         ]);
 
         $about = AboutPage::first();
 
-        if (!$about) {
-            $about = new AboutPage();
+        if (! $about) {
+            $about = new AboutPage;
         }
         $visionImage = $about->image_vision;
 
@@ -99,7 +105,7 @@ class AboutPageController extends Controller
 
             $image = $request->file('image_vision');
 
-            $filename = 'vision-' . time() . '.' .
+            $filename = 'vision-'.time().'.'.
                 $image->getClientOriginalExtension();
 
             $image->move(
@@ -108,7 +114,7 @@ class AboutPageController extends Controller
             );
 
             $visionImage =
-                'uploads/about/' . $filename;
+                'uploads/about/'.$filename;
         }
 
         $missionImage = $about->image_mission;
@@ -124,7 +130,7 @@ class AboutPageController extends Controller
 
             $image = $request->file('image_mission');
 
-            $filename = 'mission-' . time() . '.' .
+            $filename = 'mission-'.time().'.'.
                 $image->getClientOriginalExtension();
 
             $image->move(
@@ -133,7 +139,7 @@ class AboutPageController extends Controller
             );
 
             $missionImage =
-                'uploads/about/' . $filename;
+                'uploads/about/'.$filename;
         }
 
         $backgroundImage = $about->background_image;
@@ -149,7 +155,7 @@ class AboutPageController extends Controller
 
             $image = $request->file('background_image');
 
-            $filename = time() . '.' .
+            $filename = time().'.'.
                 $image->getClientOriginalExtension();
 
             $image->move(
@@ -158,7 +164,7 @@ class AboutPageController extends Controller
             );
 
             $backgroundImage =
-                'uploads/about/' . $filename;
+                'uploads/about/'.$filename;
         }
 
         $about->title = [
@@ -186,12 +192,19 @@ class AboutPageController extends Controller
             'en' => $request->mission_en,
         ];
 
+        $strukturLama = null;
+        if ($request->hasFile('struktur_organisasi')) {
+            $strukturLama = $about->struktur_organisasi;
+            $about->struktur_organisasi = $this->simpanGambar($request->file('struktur_organisasi'), 'struktur-organisasi');
+        }
+
         $about->background_image = $backgroundImage;
         $about->image_vision = $visionImage;
 
         $about->image_mission = $missionImage;
 
         $about->save();
+        $this->hapusGambar($strukturLama); // setelah tersimpan: gagal simpan tidak menghilangkan gambar lama
 
         return redirect()
             ->back()
@@ -199,6 +212,27 @@ class AboutPageController extends Controller
                 'success',
                 'Tentang Kami updated successfully'
             );
+    }
+
+    /**
+     * Simpan gambar ke public/uploads/about dengan nama acak; ekstensi dari isi berkas (bukan nama
+     * kiriman klien), sehingga nama/ekstensi berbahaya tidak pernah dipakai.
+     */
+    private function simpanGambar(UploadedFile $file, string $awalan): string
+    {
+        $nama = $awalan.'-'.Str::uuid().'.'.($file->guessExtension() ?: 'png');
+        $file->move(public_path('uploads/about'), $nama);
+
+        return 'uploads/about/'.$nama;
+    }
+
+    /** Hapus gambar lama; hanya di dalam folder uploads/about (jaga-jaga terhadap path yang dimanipulasi). */
+    private function hapusGambar(?string $path): void
+    {
+        if (! $path || ! str_starts_with($path, 'uploads/about/') || str_contains($path, '..')) {
+            return;
+        }
+        File::delete(public_path($path));
     }
 
     /**

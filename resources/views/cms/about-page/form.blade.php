@@ -234,6 +234,34 @@
                                         </div>
                                     </div>
 
+                                    {{-- ================= Struktur Organisasi ================= --}}
+                                    <div class="row">
+                                        <div class="card-body callout callout-info">
+                                            <div class="mb-3">
+                                                <label class="form-label" for="struktur_organisasi">Gambar Struktur Organisasi</label>
+                                                <input type="file" class="form-control @error('struktur_organisasi') is-invalid @enderror"
+                                                    id="struktur_organisasi" name="struktur_organisasi" accept=".jpg,.jpeg,.png,.webp">
+                                                <small class="text-muted">
+                                                    Bagan struktur organisasi di halaman Tentang Kami website. JPG, PNG, atau WEBP, maks 5 MB.
+                                                    Kosongkan bila tidak diganti.
+                                                </small>
+                                                @error('struktur_organisasi')
+                                                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                                                @enderror
+
+                                                @if (!empty($data?->struktur_organisasi))
+                                                    <div class="mt-2">
+                                                        <img src="{{ asset($data->struktur_organisasi) }}"
+                                                            alt="Struktur organisasi saat ini" class="img-fluid rounded border"
+                                                            style="max-height:300px;">
+                                                    </div>
+                                                @else
+                                                    <p class="text-muted small mt-2 mb-0">Belum diunggah; website memakai gambar bawaan.</p>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    </div>
+
                                     <div>
                                         <button class="btn btn-primary" type="submit">Submit</button>
                                     </div>

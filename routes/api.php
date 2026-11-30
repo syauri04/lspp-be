@@ -14,6 +14,7 @@ use App\Http\Controllers\API\Auth\SetPasswordController;
 use App\Http\Controllers\API\Auth\UpdateProfileController;
 use App\Http\Controllers\API\Auth\VerifyEmailController;
 use App\Http\Controllers\API\CalendarsController;
+use App\Http\Controllers\API\DirektoriPublikController;
 use App\Http\Controllers\API\FaqController;
 use App\Http\Controllers\API\GalleryController;
 use App\Http\Controllers\API\HeroBannerController;
@@ -195,6 +196,12 @@ Route::prefix('muk')->group(function () {
 | sehingga tetap tampil walau token bermasalah. Baca saja + rate limit per IP.
 */
 Route::get('/kontak', [KontakWebsiteController::class, 'show'])->middleware('throttle:60,1');
+
+// Direktori publik halaman "Tentang Kami": daftar asesor aktif & pemegang sertifikat (dipaginasi server).
+Route::middleware('throttle:60,1')->prefix('direktori')->group(function () {
+    Route::get('/asesor', [DirektoriPublikController::class, 'asesor']);
+    Route::get('/pemegang-sertifikat', [DirektoriPublikController::class, 'pemegangSertifikat']);
+});
 
 /*
 |--------------------------------------------------------------------------
